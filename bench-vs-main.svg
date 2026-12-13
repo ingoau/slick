@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="802" viewBox="0 0 920 802">
+<rect width="920" height="802" rx="12" fill="#0d1117"/>
+<text x="24" y="34" fill="#e6edf3" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="18" font-weight="700">Desktop Performance vs Stock Slack (lower is better)</text>
+<text x="24" y="56" fill="#8b949e" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="12">Normalized to Stock Slack = 100% (3-round interleaved A/B on Slack 4.53.304, Electron 45.6.0)</text>
+<rect x="575" y="22" width="12" height="12" rx="3" fill="#f78166"/>
+<text x="592" y="32" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">Slick (main)</text>
+<rect x="685" y="22" width="12" height="12" rx="3" fill="#3fb950"/>
+<text x="702" y="32" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">This PR</text>
+<line x1="775" y1="28" x2="795" y2="28" stroke="#8b949e" stroke-width="2" stroke-dasharray="4,3"/>
+<text x="800" y="32" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">Stock (100%)</text>
+<line x1="210" y1="74" x2="210" y2="770" stroke="#21262d" stroke-width="1"/>
+<text x="210" y="790" text-anchor="middle" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">0%</text>
+<line x1="398.2352941176471" y1="74" x2="398.2352941176471" y2="770" stroke="#21262d" stroke-width="1"/>
+<text x="398.2352941176471" y="790" text-anchor="middle" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">50%</text>
+<line x1="586.4705882352941" y1="74" x2="586.4705882352941" y2="770" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4,4"/>
+<text x="586.4705882352941" y="790" text-anchor="middle" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">100%</text>
+<line x1="774.7058823529412" y1="74" x2="774.7058823529412" y2="770" stroke="#21262d" stroke-width="1"/>
+<text x="774.7058823529412" y="790" text-anchor="middle" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">150%</text>
+<text x="198" y="103" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Boot FCP</text>
+<rect x="210" y="87" width="583.9" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="799.9" y="96" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">155%</text>
+<rect x="210" y="101" width="387.8" height="11" rx="3" fill="#d29922"/>
+<text x="603.8" y="110" fill="#d29922" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">103% (+3%)</text>
+<rect x="14" y="118" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="141" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Boot Interactive</text>
+<rect x="210" y="125" width="517.2" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="733.2" y="134" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">137%</text>
+<rect x="210" y="139" width="391.5" height="11" rx="3" fill="#d29922"/>
+<text x="607.5" y="148" fill="#d29922" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">104% (+4%)</text>
+<text x="198" y="179" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Boot TBT</text>
+<rect x="210" y="163" width="484.5" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="700.5" y="172" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">129%</text>
+<rect x="210" y="177" width="440.5" height="11" rx="3" fill="#d29922"/>
+<text x="656.5" y="186" fill="#d29922" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">117% (+17%)</text>
+<rect x="14" y="194" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="217" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Channel Switch Median</text>
+<rect x="210" y="201" width="389.4" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="605.4" y="210" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">103%</text>
+<rect x="210" y="215" width="339.2" height="11" rx="3" fill="#3fb950"/>
+<text x="555.2" y="224" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">90% (-10%)</text>
+<text x="198" y="255" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Channel Switch P95</text>
+<rect x="210" y="239" width="580.6" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="796.6" y="248" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">154%</text>
+<rect x="210" y="253" width="174.1" height="11" rx="3" fill="#3fb950"/>
+<text x="390.1" y="262" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">46% (-54%)</text>
+<rect x="14" y="270" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="293" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Channel Switch Recalc</text>
+<rect x="210" y="277" width="453.3" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="669.3" y="286" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">120%</text>
+<rect x="210" y="291" width="273.3" height="11" rx="3" fill="#3fb950"/>
+<text x="489.3" y="300" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">73% (-27%)</text>
+<text x="198" y="331" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Channel Switch Restyled</text>
+<rect x="210" y="315" width="388.7" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="604.7" y="324" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">103%</text>
+<rect x="210" y="329" width="48.6" height="11" rx="3" fill="#3fb950"/>
+<text x="264.6" y="338" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">13% (-87%)</text>
+<rect x="14" y="346" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="369" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Scroll Frame P95</text>
+<rect x="210" y="353" width="376.1" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="592.1" y="362" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">100%</text>
+<rect x="210" y="367" width="251.2" height="11" rx="3" fill="#3fb950"/>
+<text x="467.2" y="376" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">67% (-33%)</text>
+<text x="198" y="407" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Scroll Recalc</text>
+<rect x="210" y="391" width="365.9" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="581.9" y="400" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">97%</text>
+<rect x="210" y="405" width="334.5" height="11" rx="3" fill="#3fb950"/>
+<text x="550.5" y="414" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">89% (-11%)</text>
+<rect x="14" y="422" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="445" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Quick Switcher Open</text>
+<rect x="210" y="429" width="465.0" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="681.0" y="438" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">124%</text>
+<rect x="210" y="443" width="250.5" height="11" rx="3" fill="#3fb950"/>
+<text x="466.5" y="452" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">67% (-33%)</text>
+<text x="198" y="483" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Quick Switcher Filter</text>
+<rect x="210" y="467" width="399.6" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="615.6" y="476" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">106%</text>
+<rect x="210" y="481" width="350.3" height="11" rx="3" fill="#3fb950"/>
+<text x="566.3" y="490" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">93% (-7%)</text>
+<rect x="14" y="498" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="521" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Quick Switcher Recalc</text>
+<rect x="210" y="505" width="391.5" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="607.5" y="514" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">104%</text>
+<rect x="210" y="519" width="102.6" height="11" rx="3" fill="#3fb950"/>
+<text x="318.6" y="528" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">27% (-73%)</text>
+<text x="198" y="559" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Quick Switcher Restyled</text>
+<rect x="210" y="543" width="392.3" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="608.3" y="552" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">104%</text>
+<rect x="210" y="557" width="97.1" height="11" rx="3" fill="#3fb950"/>
+<text x="313.1" y="566" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">26% (-74%)</text>
+<rect x="14" y="574" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="597" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Resize Frame P95</text>
+<rect x="210" y="581" width="244.8" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="460.8" y="590" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">65%</text>
+<rect x="210" y="595" width="237.0" height="11" rx="3" fill="#3fb950"/>
+<text x="453.0" y="604" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">63% (-37%)</text>
+<text x="198" y="635" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Resize Script</text>
+<rect x="210" y="619" width="13.3" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="229.3" y="628" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">4%</text>
+<rect x="210" y="633" width="12.9" height="11" rx="3" fill="#3fb950"/>
+<text x="228.9" y="642" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">3% (-97%)</text>
+<rect x="14" y="650" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="673" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Resize Recalc</text>
+<rect x="210" y="657" width="149.1" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="365.1" y="666" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">40%</text>
+<rect x="210" y="671" width="159.0" height="11" rx="3" fill="#3fb950"/>
+<text x="375.0" y="680" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">42% (-58%)</text>
+<text x="198" y="711" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Resize Restyled</text>
+<rect x="210" y="695" width="33.5" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="249.5" y="704" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">9%</text>
+<rect x="210" y="709" width="38.9" height="11" rx="3" fill="#3fb950"/>
+<text x="254.9" y="718" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">10% (-90%)</text>
+<rect x="14" y="726" width="892" height="38" rx="4" fill="#161b22" opacity="0.55"/>
+<text x="198" y="749" text-anchor="end" fill="#e6edf3" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="500">Idle Task (3s)</text>
+<rect x="210" y="733" width="326.6" height="11" rx="3" fill="#f78166" opacity="0.88"/>
+<text x="542.6" y="742" fill="#f78166" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">87%</text>
+<rect x="210" y="747" width="253.3" height="11" rx="3" fill="#3fb950"/>
+<text x="469.3" y="756" fill="#3fb950" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5" font-weight="700">67% (-33%)</text>
+</svg>
