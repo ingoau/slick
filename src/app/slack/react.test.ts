@@ -17,7 +17,7 @@ const bundle = await build({
   globalName: 'Patching',
 });
 
-function fixture() {
+function fixture(document: unknown = { querySelector: () => null }) {
   const errors: unknown[][] = [];
   const timers: (() => void)[] = [];
   const context = createContext({
@@ -26,7 +26,7 @@ function fixture() {
     Event,
     setTimeout: (callback: () => void) => timers.push(callback),
     queueMicrotask,
-    document: { querySelector: () => null },
+    document,
   });
   runInContext(bundle.outputFiles[0]!.text, context);
   const { react, webpack } = context.Patching;
@@ -264,4 +264,66 @@ test('lazy components recover when their module arrives after the missing-compon
   await Promise.resolve();
   assert.equal(Lazy({}).type, LateComponent);
   assert.equal(errors.length, 1);
+});
+
+test('toggling a patch poisons only the fibers it matches and their ancestors', async () => {
+  type Fiber = {
+    elementType: unknown;
+    type: unknown;
+    memoizedProps: any;
+    child?: Fiber;
+    sibling?: Fiber;
+    stateNode?: any;
+  };
+  const fiber = (type: unknown, children: Fiber[] = []): Fiber => {
+    const node: Fiber = { elementType: type, type, memoizedProps: {} };
+    children.forEach((child, index) => {
+      if (index === 0) node.child = child;
+      else children[index - 1]!.sibling = child;
+    });
+    return node;
+  };
+  function App() {}
+  function Left() {}
+  function Right() {}
+  function Target() {}
+  const target = fiber(Target, [fiber('span')]);
+  const left = fiber(Left, [fiber('div')]);
+  const right = fiber(Right, [target]);
+  const app = fiber(App, [left, right]);
+  const root = fiber(null, [app]);
+  root.stateNode = { current: root };
+  const container = { __reactContainer$test: root };
+  const { react, core } = fixture({
+    querySelector: (selector: string) => (selector === '.p-client_container' ? container : null),
+  });
+  const fibers = { app, left, right, target, div: left.child!, span: target.child! };
+  const poisoned = () =>
+    Object.entries(fibers)
+      .filter(([, node]) => node.memoizedProps.__slickPoison)
+      .map(([name]) => name);
+  const reset = () => Object.values(fibers).forEach((node) => (node.memoizedProps = {}));
+
+  const flush = () => new Promise<void>((resolve) => queueMicrotask(resolve));
+  const removeOther = react.patchComponent('Other', () => () => null);
+  await flush();
+  assert.deepEqual(poisoned(), []);
+  removeOther();
+  await flush();
+  assert.deepEqual(poisoned(), []);
+
+  function Replacement() {}
+  const remove = react.patchComponent('Target', () => Replacement);
+  await flush();
+  assert.deepEqual(poisoned().toSorted(), ['app', 'right', 'target']);
+
+  // Once rendered, the fiber holds the replacement, which does not render Target itself.
+  assert.equal(core.jsx(Target, {}).type, Replacement);
+  target.elementType = target.type = Replacement;
+  target.child = undefined;
+  reset();
+  remove();
+  await flush();
+  assert.deepEqual(poisoned().toSorted(), ['app', 'right', 'target']);
+  assert.equal(core.jsx(Target, {}).type, Target);
 });

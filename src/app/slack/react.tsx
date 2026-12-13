@@ -202,35 +202,74 @@ function getRootFiber(): any | null {
   return key ? (container as any)[key] : null;
 }
 
-/**
- * Poisoning memoized props makes a mounted subtree re-run when React next
- * visits it (it does not schedule an update). Batched to one walk per
- * microtask; iterative because recursing down `sibling` can overflow the stack
- * on a long channel.
- */
-let dirtyQueued = false;
+type ComponentMatcher = (component: ComponentType) => boolean;
 
-function dirtyMemoizationCache() {
-  if (dirtyQueued) return;
-  dirtyQueued = true;
+/**
+ * Poisoning memoized props makes a mounted fiber re-run when React next visits
+ * it (it does not schedule an update). Only fibers a toggled patch matches and
+ * their ancestors need it: React reaches a fiber through its ancestors, and one
+ * of them created its element. Batched to one walk per microtask; iterative
+ * because recursing down `sibling` can overflow the stack on a long channel.
+ */
+const dirtyMatchers = new Set<ComponentMatcher>();
+// What each replacement renders in place of, so removing a patch finds its fibers.
+const replacedOriginals = new WeakMap<object, ComponentType>();
+
+function dirtyMemoizationCache(matches: ComponentMatcher) {
+  const queued = dirtyMatchers.size > 0;
+  dirtyMatchers.add(matches);
+  if (queued) return;
   queueMicrotask(() => {
-    dirtyQueued = false;
-    const root = getRootFiber();
+    const matchers = [...dirtyMatchers];
+    dirtyMatchers.clear();
+    const container = getRootFiber();
+    const root = container?.stateNode?.current ?? container;
     if (!root) return;
 
+    const hits = new Map<unknown, boolean>();
+    const isHit = (type: any): boolean => {
+      if (type == null) return false;
+      let hit = hits.get(type);
+      if (hit === undefined) {
+        const original = (typeof type === 'object' || typeof type === 'function') && replacedOriginals.get(type);
+        hit = matchers.some((match) => {
+          try {
+            return match(type) || (!!original && match(original));
+          } catch {
+            return false;
+          }
+        });
+        hits.set(type, hit);
+      }
+      return hit;
+    };
+
+    // `return` can point into the alternate tree, so track parents from this walk.
+    const parents = new Map<any, any>();
+    const poisoned = new Set<any>();
     const stack: any[] = [root];
     while (stack.length) {
       const node = stack.pop();
-      if (node.memoizedProps && typeof node.memoizedProps === 'object') {
-        node.memoizedProps = { ...node.memoizedProps, __slickPoison: 1 };
+      if (isHit(node.elementType) || (node.type !== node.elementType && isHit(node.type))) {
+        for (let fiber = node; fiber && !poisoned.has(fiber); fiber = parents.get(fiber)) {
+          poisoned.add(fiber);
+          if (fiber.memoizedProps && typeof fiber.memoizedProps === 'object') {
+            fiber.memoizedProps = { ...fiber.memoizedProps, __slickPoison: 1 };
+          }
+        }
       }
-      if (node.sibling) stack.push(node.sibling);
-      if (node.child) stack.push(node.child);
+      if (node.sibling) {
+        parents.set(node.sibling, parents.get(node));
+        stack.push(node.sibling);
+      }
+      if (node.child) {
+        parents.set(node.child, node);
+        stack.push(node.child);
+      }
     }
   });
 }
 
-type ComponentMatcher = (component: ComponentType) => boolean;
 const replacements = new Map<ComponentMatcher, ComponentReplacer>();
 
 // Unchanged identities resolve to themselves, so both hits and misses need
@@ -389,6 +428,8 @@ function resolveUncached(type: any): any {
   }
   if (replaced === original) return type;
   hoistStatics(replaced, type);
+  if (replaced && (typeof replaced === 'object' || typeof replaced === 'function'))
+    replacedOriginals.set(replaced, type);
   return replaced;
 }
 
@@ -416,13 +457,13 @@ export function patchComponent<P = object>(matcher: PatchMatcher<P>, replacement
     primitiveMatchers.add(matches);
   }
   invalidateCaches();
-  dirtyMemoizationCache();
+  dirtyMemoizationCache(matches);
 
   return () => {
     replacements.delete(matches);
     primitiveMatchers.delete(matches);
     invalidateCaches();
-    dirtyMemoizationCache();
+    dirtyMemoizationCache(matches);
   };
 }
 
