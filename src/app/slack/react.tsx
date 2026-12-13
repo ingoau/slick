@@ -345,6 +345,7 @@ function resolveType(type: any, props: any): any {
     return type;
   }
   if (typeof type === 'string' || typeof type === 'symbol') {
+    if (!primitiveMatchers.size) return type;
     const cached = resolvedPrimitives.get(type);
     if (cached !== undefined) return cached;
     const result = resolveUncached(type);
@@ -381,6 +382,7 @@ function resolveUncached(type: any): any {
       replaced = applyReplacer(replacer, replaced);
     } catch (error) {
       replacements.delete(matches);
+      primitiveMatchers.delete(matches);
       invalidateCaches();
       console.error(`[slick] component patch for "${getDisplayName(type)}" threw and was disabled:`, replacer, error);
     }
@@ -391,6 +393,9 @@ function resolveUncached(type: any): any {
 }
 
 export type PatchMatcher<P = any> = string | { displayName?: string; filter?: Filter; component?: ComponentType<P> };
+
+// Host tags and symbols have no component name, so only these matchers can hit them.
+const primitiveMatchers = new Set<ComponentMatcher>();
 
 /** Replace a component wherever Slack renders it. Returns a disposer. */
 export function patchComponent<P = object>(matcher: PatchMatcher<P>, replacement: ComponentReplacer<P>): () => void {
@@ -407,11 +412,15 @@ export function patchComponent<P = object>(matcher: PatchMatcher<P>, replacement
   };
 
   replacements.set(matches, replacement as ComponentReplacer);
+  if (typeof component === 'string' || typeof component === 'symbol' || (displayName === undefined && filter)) {
+    primitiveMatchers.add(matches);
+  }
   invalidateCaches();
   dirtyMemoizationCache();
 
   return () => {
     replacements.delete(matches);
+    primitiveMatchers.delete(matches);
     invalidateCaches();
     dirtyMemoizationCache();
   };
