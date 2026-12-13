@@ -15,6 +15,10 @@ In a PR that changes something users will notice, add a line under **Unreleased*
 - NoTrack can stop Slack writing routine messages to its log files.
 - Snappy makes Quick Switcher search, popups and scrolling faster, and finishes short entrance animations at once.
 
+### Fixed
+
+- WhoReacted no longer slows down channels with lots of reactions, and MessageLogger no longer stutters scrolling while it saves image previews.
+
 ## Build 170
 
 ### Highlights
