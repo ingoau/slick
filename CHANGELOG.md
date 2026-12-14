@@ -6,12 +6,19 @@ In a PR that changes something users will notice, add a line under **Unreleased*
 
 ## Unreleased
 
+### New
+
+- NoTrack can stop Slack writing routine messages to its log files.
+- Snappy makes popups faster, and finishes short entrance animations at once.
+- Snappy can turn off all of Slack's animations, including loading spinners.
+
 ### Fixed
 
 - FocusProfiles no longer lets a profile's emoji spill outside its round button.
 - FocusProfiles shows its switcher and replaces Slack's focus button as soon as you turn it on, without a restart.
 - FocusProfiles profiles show up in the macOS Focus filter picker again.
 - FocusProfiles keeps hidden conversations out of badges, the thread pane, Threads, Unreads and sidebar section menus.
+- WhoReacted no longer slows down channels with lots of reactions, and MessageLogger no longer stutters scrolling while it saves image previews.
 
 ## Build 171
 
@@ -29,16 +36,12 @@ In a PR that changes something users will notice, add a line under **Unreleased*
 - BetterHuddles shows the huddle thread beside the call in a resizable pane, with a badge for new replies while it's closed.
 - AccountSwitcher has a Manage accounts window, where each account can get its own keyboard shortcut.
 - AccountSwitcher keeps you signed in while you add another account in your browser.
-- NoTrack can stop Slack writing routine messages to its log files.
-- Snappy makes Quick Switcher search, popups and scrolling faster, and finishes short entrance animations at once.
-- Snappy can turn off all of Slack's animations, including loading spinners.
 
 ### Fixed
 
 - Saving plugin data from multiple Slack windows at once no longer corrupts it.
 - Enterprise Grid workspaces no longer appear twice when choosing where a plugin runs.
 - MessageLogger keeps deleted messages inline without adding them to Slack's channel unread history.
-- WhoReacted no longer slows down channels with lots of reactions, and MessageLogger no longer stutters scrolling while it saves image previews.
 
 ## Build 170
 
