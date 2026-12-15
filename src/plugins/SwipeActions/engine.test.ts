@@ -45,7 +45,8 @@ function harness(tuning: Partial<Tuning> = {}) {
     }
   };
   const pause = (ms: number) => (clock += ms);
-  return { engine, log, send, pause, now: () => clock, prevented: () => prevented };
+  const phase = (fingers: string, momentum = 'none') => engine.onPhase({ phase: fingers, momentum });
+  return { engine, log, send, pause, phase, now: () => clock, prevented: () => prevented };
 }
 
 test('a drag past the line arms once and runs once the fingers have rested', (t) => {
@@ -199,4 +200,97 @@ test('momentum held up behind a slow render starts no new swipe', (t) => {
     stamp,
   );
   assert.equal(h.log.length, before, h.log.join(','));
+});
+
+test('with AppKit phases, resting fingers hold the swipe and the lift runs it at once', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness();
+  h.phase('began');
+  h.send(Array.from({ length: 20 }, () => [-6, 0]));
+  h.pause(1000);
+  t.mock.timers.tick(1000);
+  assert.deepEqual(h.log, ['start', 'haptic'], 'a long rest is not a lift');
+  h.phase('ended');
+  assert.deepEqual(h.log, ['start', 'haptic', 'commit 1 release', 'end true']);
+});
+
+test('with AppKit phases, a lift after resting short of the line is not a flick', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness();
+  h.phase('began');
+  h.send(Array.from({ length: 6 }, () => [-12, 0]));
+  h.pause(200);
+  h.phase('ended');
+  assert.deepEqual(h.log, ['start', 'end false']);
+});
+
+test('with AppKit phases, a quick flick runs on the lift', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness();
+  h.phase('began');
+  h.send(
+    [-10, -25, -30].map((d): [number, number] => [d, 0]),
+    4,
+  );
+  h.phase('ended');
+  assert.deepEqual(h.log, ['start', 'commit 1 fling', 'end true']);
+});
+
+test('with AppKit phases, momentum is swallowed until it stops, and the next touch swipes', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness();
+  h.phase('began');
+  h.send(Array.from({ length: 20 }, () => [-6, 0]));
+  h.phase('ended');
+  h.phase('none', 'began');
+  const before = h.prevented();
+  // Uneven momentum, with gaps longer than the idle timeout.
+  for (const d of [20, 30, 25, 18]) {
+    h.pause(150);
+    t.mock.timers.tick(150);
+    h.send([[-d, 0]]);
+  }
+  assert.equal(h.prevented(), before + 4, 'the coast is swallowed');
+  assert.deepEqual(h.log, ['start', 'haptic', 'commit 1 release', 'end true']);
+  h.phase('none', 'ended');
+  h.phase('began');
+  h.send(Array.from({ length: 20 }, () => [6, 0]));
+  h.phase('ended');
+  assert.deepEqual(h.log.slice(4), ['start', 'haptic', 'commit -1 release', 'end true']);
+});
+
+test('with AppKit phases, momentum from a scroll never starts a swipe', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness();
+  h.phase('began');
+  h.send(Array.from({ length: 10 }, () => [0, 12]));
+  h.phase('ended');
+  h.phase('none', 'began');
+  h.pause(200);
+  t.mock.timers.tick(200);
+  h.send(Array.from({ length: 20 }, () => [-6, 0]));
+  assert.deepEqual(h.log, []);
+  assert.equal(h.prevented(), 0);
+});
+
+test('with AppKit phases, a touch that started as a scroll stays one after a pause', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness();
+  h.phase('began');
+  h.send(Array.from({ length: 10 }, () => [0, 12]));
+  h.pause(500);
+  t.mock.timers.tick(500);
+  h.send(Array.from({ length: 20 }, () => [-6, 0]));
+  assert.deepEqual(h.log, []);
+});
+
+test("with AppKit phases, a touch's phase arriving after its first events does not restart the swipe", (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness();
+  h.phase('none', 'ended');
+  h.send(Array.from({ length: 4 }, () => [-6, 0]));
+  h.phase('began');
+  h.send(Array.from({ length: 16 }, () => [-6, 0]));
+  h.phase('ended');
+  assert.deepEqual(h.log, ['start', 'haptic', 'commit 1 release', 'end true']);
 });

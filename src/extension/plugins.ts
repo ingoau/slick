@@ -45,6 +45,7 @@ export const RENDERER_ONLY_ON_WEB = [
   'ShutUpSlackbot',
   'Snappy',
   'StreamerMode',
+  'SwipeActions', // AppKit scroll phases and trackpad haptics are macOS desktop only.
 ] as const satisfies readonly WebPlugin[];
 
 // Plugins whose logs or picked files (app/api/storedFiles.ts) outgrow the

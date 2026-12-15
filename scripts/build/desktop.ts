@@ -8,6 +8,7 @@ import { DESKTOP, DIST_DESKTOP, MONACO, ROOT, SLICK_JS, SRC } from '../lib/paths
 import { versions } from '../lib/versions.ts';
 import { buildDesktopEarly, buildDesktopRuntime } from './app.ts';
 import { HOT_DIR } from './hot.ts';
+import { buildMacGestures } from './macGestures.ts';
 
 const define = {
   __SLICK_VERSION__: JSON.stringify(versions.version),
@@ -108,6 +109,8 @@ export async function buildDesktop({ debug = false, hot = false } = {}) {
     main.push(result.metafile);
     console.log(`[build:desktop] ${out}`);
   }
+
+  buildMacGestures();
 
   const haikuLicenses = path.join(DIST_DESKTOP, 'licenses/HaikuWarning');
   await mkdir(haikuLicenses, { recursive: true });

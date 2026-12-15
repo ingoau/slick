@@ -45,6 +45,9 @@ export const DEFAULT_TUNING: Tuning = {
   newTouchDrop: 0.6,
 };
 
+/** AppKit's scroll gesture phases (macOS desktop only): `phase` is the fingers', `momentum` the coast's. */
+export type ScrollPhase = { phase: string; momentum: string };
+
 export type MoveState = { offset: number; side: Side; progress: number; armed: Side | 0 };
 export type CommitHow = 'threshold' | 'release' | 'fling';
 
@@ -66,6 +69,13 @@ type Stage = 'idle' | 'deciding' | 'tracking' | 'passthrough' | 'coasting';
 type Sample = { t: number; fx: number; abs: number };
 
 const NOTCH_PX = 50;
+// A lift or momentum end that never reached us (another app took the events) expires.
+const STALE_FINGERS_MS = 3000;
+const STALE_MOMENTUM_MS = 400;
+// A touch's phase can arrive just after its first wheel events.
+const LATE_PHASE_MS = 100;
+// Fingers that rested this long before lifting did not flick.
+const FLICK_REST_MS = 50;
 const NO_SIDES: Sides = { 1: false, [-1]: false };
 
 export function isCoarseWheel(event: WheelEvent): boolean {
@@ -115,6 +125,11 @@ export function createSwipeEngine(opts: EngineOptions) {
   let hist: Sample[] = [];
   let samples: { t: number; raw: number }[] = [];
   let timer: unknown;
+  let native = false;
+  let fingers = false;
+  let momentum = false;
+  let touched = false;
+  let streamAt = -Infinity;
 
   const allowed = (value: number) => (value > 0 ? sides[1] : value < 0 ? sides[-1] : true);
 
@@ -125,11 +140,17 @@ export function createSwipeEngine(opts: EngineOptions) {
     const gap = t - lastT;
     const ax = Math.abs(event.deltaX);
     const ay = Math.abs(event.deltaY);
-    const held = stage === 'tracking' && lastMag >= tuning.holdMinDelta && gap <= tuning.holdMs && ax >= ay;
-    const fresh = gap > tuning.idleMs && !held;
+    const down = native && fingers && gap <= STALE_FINGERS_MS;
+    const coast = native && momentum && gap <= STALE_MOMENTUM_MS;
+    const held = native
+      ? down
+      : stage === 'tracking' && lastMag >= tuning.holdMinDelta && gap <= tuning.holdMs && ax >= ay;
+    const fresh = touched || (gap > tuning.idleMs && !held && !coast);
+    touched = false;
     const mag = Math.max(ax, ay);
     const newTouch =
       !fresh &&
+      !native &&
       (((stage === 'coasting' || stage === 'passthrough') &&
         tuning.newTouchDrop > 0 &&
         gap >= tuning.newTouchGapMs &&
@@ -144,6 +165,8 @@ export function createSwipeEngine(opts: EngineOptions) {
       if (stage !== 'idle') stage = 'idle';
     } else if (newTouch) {
       stage = 'idle';
+    } else if (coast && stage === 'tracking') {
+      release(t, tuning);
     }
     lastT = t;
     lastMag = mag;
@@ -154,7 +177,8 @@ export function createSwipeEngine(opts: EngineOptions) {
     if (stage === 'coasting') {
       consumed = true;
     } else if (stage === 'idle') {
-      const found = opts.findRow(event.target);
+      streamAt = now();
+      const found = coast ? null : opts.findRow(event.target);
       if (!found || isCoarseWheel(event)) {
         stage = 'passthrough';
       } else {
@@ -195,7 +219,7 @@ export function createSwipeEngine(opts: EngineOptions) {
       consumed = true;
       hist.push({ t, fx, abs: Math.abs(fx) });
       if (hist.length > tuning.decayEvents + 2) hist.shift();
-      if (stage === 'tracking' && isDecaying(hist, tuning)) lift(t, tuning);
+      if (stage === 'tracking' && !down && isDecaying(hist, tuning)) lift(t, tuning);
     } else if (stage === 'tracking') {
       consumed = true;
     }
@@ -304,8 +328,42 @@ export function createSwipeEngine(opts: EngineOptions) {
   }
 
   // A finger resting mid-swipe sends nothing, so a stop that isn't momentum dying out waits longer.
-  const waitLeft = (tuning: Tuning) =>
-    (stage === 'tracking' && lastMag >= tuning.holdMinDelta ? tuning.holdMs : tuning.idleMs) - (now() - lastT);
+  function waitLeft(tuning: Tuning): number {
+    const since = now() - lastT;
+    // With AppKit's phases, a touch lasts until its lift and a coast until it stops.
+    if (native && fingers && stage !== 'idle') return STALE_FINGERS_MS - since;
+    if (native && momentum && (stage === 'coasting' || stage === 'passthrough')) return STALE_MOMENTUM_MS - since;
+    return (stage === 'tracking' && lastMag >= tuning.holdMinDelta ? tuning.holdMs : tuning.idleMs) - since;
+  }
+
+  function onPhase({ phase, momentum: coast }: ScrollPhase) {
+    native = true;
+    const touch = phase === 'began' || phase === 'mayBegin';
+    const lifted = phase === 'ended' || phase === 'cancelled';
+    const coastEnded = coast === 'ended' || coast === 'cancelled';
+    if (lifted) fingers = false;
+    if (coast === 'began') momentum = true;
+    if (coastEnded) momentum = false;
+    const tuning = opts.tuning();
+    if (touch) {
+      fingers = true;
+      momentum = false;
+      // The first wheel events of this same touch beat its phase here.
+      const late = stage !== 'idle' && stage !== 'coasting' && now() - streamAt <= LATE_PHASE_MS;
+      if (!late) {
+        touched = true;
+        if (stage === 'tracking') release(now(), tuning);
+        stage = 'idle';
+      }
+    }
+    if (lifted && stage === 'tracking') {
+      const rested = samples.length > 0 && now() - samples[samples.length - 1].t > FLICK_REST_MS;
+      release(now(), tuning, rested ? 0 : undefined, phase === 'cancelled');
+    }
+    if (lifted && stage === 'deciding') stage = 'idle';
+    if (coastEnded && (stage === 'coasting' || stage === 'passthrough')) stage = 'idle';
+    schedule(tuning);
+  }
 
   function schedule(tuning: Tuning) {
     clearTimer(timer);
@@ -321,6 +379,7 @@ export function createSwipeEngine(opts: EngineOptions) {
 
   return {
     onWheel,
+    onPhase,
     cancel() {
       if (stage === 'tracking') release(now(), opts.tuning(), undefined, true);
     },

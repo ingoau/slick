@@ -15,7 +15,7 @@ import {
   type Surface,
 } from './actions.ts';
 import { type ActionSetting, EDITOR_CSS, type EditorHost, SwipeEditor, type Values } from './editor.tsx';
-import { createSwipeEngine, DEFAULT_TUNING, type Side, type Sides, type Tuning } from './engine.ts';
+import { createSwipeEngine, DEFAULT_TUNING, type ScrollPhase, type Side, type Sides, type Tuning } from './engine.ts';
 import * as meta from './meta.ts';
 import { REVEAL_CSS, Reveal, rowContent } from './reveal.ts';
 
@@ -87,7 +87,8 @@ export default class SwipeActions extends SlickPlugin<typeof meta.settings> impl
   values!: Store<Values>;
   private tuning: Tuning = DEFAULT_TUNING;
   private reveal = new Reveal(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  private engines = new Set<{ dispose(): void }>();
+  private engines = new Set<ReturnType<typeof createSwipeEngine>>();
+  private nativeHaptics = false;
   private handler: MessageHandler | undefined;
   private writes: Promise<unknown> = Promise.resolve();
   private hoverScan = false;
@@ -98,6 +99,11 @@ export default class SwipeActions extends SlickPlugin<typeof meta.settings> impl
     this.tuning = this.readTuning();
     this.api.setStyle(REVEAL_CSS + EDITOR_CSS);
     this.api.settings.panel(() => <SwipeEditor host={this} />);
+    // macOS desktop only: AppKit's scroll phases, from main.ts.
+    this.api.main.on('phase', (payload) => {
+      this.nativeHaptics = true;
+      for (const engine of this.engines) engine.onPhase(payload as ScrollPhase);
+    });
     this.watchDocument(document);
     this.api.onDocument((doc) => this.watchDocument(doc));
     this.discoverMenus();
@@ -214,7 +220,10 @@ export default class SwipeActions extends SlickPlugin<typeof meta.settings> impl
       tuning: () => this.tuning,
       findRow: (target) => this.findRow(target),
       sides: (row) => this.sides(row),
-      haptic: () => win.navigator.vibrate?.(1),
+      haptic: () => {
+        if (!this.nativeHaptics) return win.navigator.vibrate?.(1);
+        this.api.main.call('haptic').catch(() => {});
+      },
       onStart: (row) => this.reveal.start(row),
       onMove: (row, state) => {
         const value = this.actionFor(row, state.side);

@@ -17,6 +17,7 @@ import { versions } from '../lib/versions.ts';
 import { shellInfo, writeCodePack, writeShellInfo } from './codePack.ts';
 import { buildDesktop } from './desktop.ts';
 import { buildLinuxArm64Natives } from './linuxNatives.ts';
+import { MAC_GESTURES_DIR } from './macGestures.ts';
 import { prepareFocusFilter } from './macFocusFilter.ts';
 import { prepareMacNotificationSounds } from './macSounds.ts';
 
@@ -177,11 +178,16 @@ export async function packageDesktop({
       toolsets: platform === 'linux' ? { appimage: '1.0.3' } : undefined,
 
       directories: { app: DIST_DESKTOP, output: OUTPUT, buildResources: ASSETS },
-      files: ['**/*', '!slick.js', '!monaco{,/**}', '!hot{,/**}', '!node_modules{,/**}'],
+      files: ['**/*', '!slick.js', '!monaco{,/**}', '!hot{,/**}', '!node_modules{,/**}', '!native/darwin{,/**}'],
       asar: true,
 
       extraResources: [
-        ...(platform === 'darwin' ? [{ from: macSounds, to: '.', filter: ['*.caf'] }] : []),
+        ...(platform === 'darwin'
+          ? [
+              { from: macSounds, to: '.', filter: ['*.caf'] },
+              { from: MAC_GESTURES_DIR, to: 'native/darwin' },
+            ]
+          : []),
         // Served over slick:// from Slick's own resources. main.ts captures
         // `process.resourcesPath` before patch.ts spoofs it to Slack's.
         { from: path.join(DIST_DESKTOP, 'slick.js'), to: 'slick.js' },
